@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第二次作业 · MLP 学习参数的实现与可视化</title>
+  <meta name="description" content="第二篇第15节作业：从零实现多层感知机的前向传播、反向传播与参数更新，并可视化训练过程。">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">MLP</span><span>参数学习实验室</span></div>
+    <nav class="nav">
+      <a href="../index.html">← 返回首页</a>
+      <a href="#principle">原理</a><a href="#lab">交互实验</a><a href="#steps">逐步演算</a>
+      <a href="#results">实验结果</a><a href="#code">实现代码</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">第二次作业 · 第二篇 第 15 节</span>
+      <h1>MLP <span>学习参数</span>的实现与可视化</h1>
+      <p class="lead">
+        从零搭建多层感知机：手写前向传播、反向传播与 Adam 参数更新；在 XOR、双月和同心圆数据上观察参数如何一步步被“学习”出来，并把损失、决策边界、权重和梯度变化全部画出来。
+      </p>
+      <div class="badges">
+        <span class="badge"><b>实现</b> NumPy + 纯 JavaScript</span>
+        <span class="badge"><b>网络</b> 2 → H → H → 1</span>
+        <span class="badge"><b>损失</b> 二元交叉熵</span>
+        <span class="badge"><b>优化</b> Adam</span>
+        <span class="badge"><b>可视化</b> 6 种视图</span>
+      </div>
+    </section>
+
+    <section id="principle">
+      <h2>一、参数是怎样被学习的</h2>
+      <p class="section-desc">MLP 的学习就是反复执行“前向算误差 → 反向算梯度 → 沿梯度更新参数”三步。</p>
+      <div class="grid-3">
+        <article class="card">
+          <h3>① 前向传播</h3>
+          <p class="tip">每一层做一次线性变换再接激活函数，最后一层用 sigmoid 输出概率。</p>
+          <div class="formula">z⁽ˡ⁾ = W⁽ˡ⁾ a⁽ˡ⁻¹⁾ + b⁽ˡ⁾</div>
+          <div class="formula">a⁽ˡ⁾ = φ(z⁽ˡ⁾)， ŷ = σ(z⁽ᴸ⁾)</div>
+        </article>
+        <article class="card">
+          <h3>② 反向传播</h3>
+          <p class="tip">链式法则把输出误差逐层往回传，得到每个参数的梯度。</p>
+          <div class="formula">δ⁽ᴸ⁾ = ŷ − y （BCE + sigmoid）</div>
+          <div class="formula">δ⁽ˡ⁾ = (W⁽ˡ⁺¹⁾)ᵀ δ⁽ˡ⁺¹⁾ ⊙ φ′(z⁽ˡ⁾)</div>
+        </article>
+        <article class="card">
+          <h3>③ 参数更新</h3>
+          <p class="tip">梯度给出“往哪改”，学习率决定“改多少”；Adam 进一步自适应步长。</p>
+          <div class="formula">∂L/∂W⁽ˡ⁾ = δ⁽ˡ⁾ (a⁽ˡ⁻¹⁾)ᵀ</div>
+          <div class="formula">W ← W − η · m̂ / (√v̂ + ε)</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="lab">
+      <h2>二、交互实验：亲眼看见参数学习</h2>
+      <p class="section-desc">
+        调好参数后点击“开始训练”。左侧是网络参数与训练开关；右侧依次是决策边界、损失/准确率曲线、权重热力图与网络结构。点击决策边界上的空白处，可以把最近的样本设为逐步演算对象。
+      </p>
+      <div class="lab-layout">
+        <aside class="card">
+          <div class="panel-title">实验控制台</div>
+          <div class="control-group">
+            <label>数据集</label>
+            <select id="dataset">
+              <option value="xor">XOR 异或（非线性）</option>
+              <option value="moons" selected>双月 Two Moons</option>
+              <option value="circles">同心圆 Concentric Circles</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>隐藏层神经元数 <b id="hiddenVal">6</b></label>
+            <input type="range" id="hidden" min="2" max="10" step="1" value="6">
+          </div>
+          <div class="control-group">
+            <label>学习率 η <b id="lrVal">0.030</b></label>
+            <input type="range" id="lr" min="0.005" max="0.15" step="0.005" value="0.03">
+          </div>
+          <div class="control-group">
+            <label>隐藏层激活</label>
+            <select id="activation">
+              <option value="tanh" selected>tanh</option>
+              <option value="sigmoid">sigmoid</option>
+              <option value="relu">ReLU</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>训练速度（epoch/帧） <b id="speedVal">3</b></label>
+            <input type="range" id="speed" min="1" max="20" step="1" value="3">
+          </div>
+          <div class="btn-row">
+            <button class="primary" id="playBtn">开始训练</button>
+            <button id="stepBtn">单步</button>
+            <button id="resetBtn">重置</button>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><span>epoch</span><b id="statEpoch">0</b></div>
+            <div class="stat"><span>损失</span><b id="statLoss">—</b></div>
+            <div class="stat"><span>准确率</span><b id="statAcc">—</b></div>
+          </div>
+          <p class="tip">提示：改变数据集、神经元数、学习率或激活函数会自动重新初始化网络。</p>
+        </aside>
+
+        <div class="viz-grid">
+          <article class="card">
+            <h3>决策边界与样本</h3>
+            <div class="canvas-wrap"><canvas id="boundary"></canvas></div>
+            <div class="legend">
+              <span><i style="background:#2a6f97"></i>类别 0</span>
+              <span><i style="background:#c03952"></i>类别 1</span>
+              <span><i style="background:#464e5f"></i>决策面 ŷ = 0.5</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3>损失与准确率</h3>
+            <div class="canvas-wrap"><canvas id="lossChart"></canvas></div>
+            <p class="tip">左轴为损失，右轴为准确率；训练中两条曲线应分别下降与上升。</p>
+          </article>
+          <article class="card wide">
+            <h3>权重矩阵 W₁ / W₂（红正蓝负）</h3>
+            <div class="canvas-wrap"><canvas id="weightChart"></canvas></div>
+          </article>
+          <article class="card wide">
+            <h3>网络结构与当前样本的前向激活</h3>
+            <svg id="network" class="network-svg" viewBox="0 0 480 300" role="img" aria-label="MLP 网络结构"></svg>
+            <p class="tip">边的粗细代表权重绝对值：<span class="pos">红色为正</span>，<span class="neg">蓝色为负</span>；圆圈内数字是该样本在此神经元上的激活值。</p>
+          </article>
+          <article class="card wide">
+            <h3>参数与梯度实时表</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>神经元</th><th>W₁[x₁]</th><th>W₁[x₂]</th><th>b₁</th><th>W₂</th><th>∂L/∂W₂（本轮）</th></tr></thead>
+                <tbody id="paramBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="steps">
+      <h2>三、单样本反向传播逐步演算</h2>
+      <p class="section-desc">把当前样本的计算拆开：先算每个隐藏神经元的 z 与 a，再算输出误差 δ₂，最后得到每个参数的梯度。</p>
+      <div class="card table-scroll">
+        <table>
+          <thead><tr><th style="width:22%">步骤</th><th>数值（按当前网络实时计算）</th></tr></thead>
+          <tbody id="stepBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="results">
+      <h2>四、实验结果（NumPy 版离线训练）</h2>
+      <p class="section-desc">用 <code>src/mlp.py</code> 训练 2→8→8→1 网络 600 轮，以下图片由 <code>src/run_experiment.py</code> 自动生成。</p>
+      <div class="card table-scroll" style="margin-bottom:16px">
+        <table>
+          <thead><tr><th>数据集</th><th>初始损失</th><th>最终损失</th><th>最终准确率</th><th>可学习参数</th><th>训练轮次</th></tr></thead>
+          <tbody>
+            <tr><td>XOR 异或</td><td>0.6951</td><td>0.1531</td><td>93.75%</td><td>105</td><td>600</td></tr>
+            <tr><td>双月 Two Moons</td><td>0.5845</td><td>0.0001</td><td>100%</td><td>105</td><td>600</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="figure-grid">
+        <figure class="figure-card full">
+          <img src="assets/figures/loss_curve.png" alt="损失与准确率随训练轮次变化的曲线">
+          <figcaption>图 1　损失持续下降、准确率上升，说明参数正在被有效学习。</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="assets/figures/decision_boundary.png" alt="XOR 与双月数据的决策边界">
+          <figcaption>图 2　训练后得到的非线性决策边界。</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="assets/figures/weight_heatmap.png" alt="两层权重矩阵热力图">
+          <figcaption>图 3　第一、二层权重矩阵的可视化（红正蓝负）。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="code">
+      <h2>五、核心实现与结论</h2>
+      <details class="card">
+        <summary>查看反向传播核心代码（NumPy）</summary>
+<pre><code># 输出层：BCE + sigmoid 的误差项
+delta = (a[L] - y) / m
+
+for l in range(L, 0, -1):
+    gradW[l-1] = delta @ a[l-1].T      # ∂L/∂W
+    gradb[l-1] = delta.sum(axis=1, keepdims=True)
+    if l &gt; 1:                        # 链式法则往回传
+        delta = (W[l-1].T @ delta) * dact(a[l-1])
+
+# Adam：一阶矩 / 二阶矩偏差校正后更新参数
+m = beta1 * m + (1 - beta1) * gradW
+v = beta2 * v + (1 - beta2) * gradW ** 2
+W -= lr * (m / (1 - beta1 ** t)) / (np.sqrt(v / (1 - beta2 ** t)) + eps)</code></pre>
+      </details>
+      <p class="conclusion" style="margin-top:18px">
+        <b>结论：</b>从零实现的 MLP 能够仅靠矩阵运算和链式法则学习 XOR 与双月等非线性可分数据的参数；
+        损失下降与决策边界的形成直观展示了“参数被学习”的过程。对比不同学习率与隐藏单元数还能观察收敛速度与过拟合现象，
+        验证了反向传播与梯度更新实现的正确性。
+      </p>
+    </section>
+
+    <footer>
+      <span>第二次作业 · 第二篇第 15 节 · MLP 学习参数的实现和可视化</span>
+      <span>纯前端交互实现 · 可离线打开 · 可嵌入任意网站</span>
+    </footer>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
