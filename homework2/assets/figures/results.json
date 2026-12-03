@@ -1,0 +1,16 @@
+{
+  "XOR": {
+    "final_loss": 0.1531,
+    "final_accuracy": 0.9375,
+    "initial_loss": 0.6951,
+    "epochs": 600,
+    "parameters": 105
+  },
+  "双月": {
+    "final_loss": 0.0001,
+    "final_accuracy": 1.0,
+    "initial_loss": 0.5845,
+    "epochs": 600,
+    "parameters": 105
+  }
+}
