@@ -26,16 +26,25 @@ body{
   background-size:24px 24px;
   image-rendering:pixelated;
 }
-.wrap{max-width:980px;margin:0 auto}
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{max-width:980px;margin:0 auto;position:relative;z-index:1}
 .pxbox{
   background:var(--panel);
   border:3px solid var(--line);
   box-shadow:inset 0 0 0 3px var(--bg), 6px 6px 0 var(--shadow);
   position:relative;
 }
-.corner{position:absolute;width:8px;height:8px;background:var(--line)}
+.corner{position:absolute;width:8px;height:8px;background:var(--line);transition:background .15s}
 .corner.tl{top:-3px;left:-3px}.corner.tr{top:-3px;right:-3px}
 .corner.bl{bottom:-3px;left:-3px}.corner.br{bottom:-3px;right:-3px}
+.pxbox:hover>.corner,.card:hover>.corner{background:var(--gold)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.inview{opacity:0}
+.inview.seen{animation:rise .5s steps(6) both;opacity:1}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.blinkdot{display:inline-block;width:8px;height:8px;background:var(--wind);animation:pulse 1.6s steps(2) infinite}
+@keyframes glow{0%,100%{color:var(--gold)}50%{color:#ffe79a}}
+.hero h1 em{animation:glow 3s steps(2) infinite}
 
 /* HUD */
 .hud{
@@ -61,7 +70,10 @@ body{
 .btn8:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
 
 /* Hero */
-.hero{padding:26px 26px 22px;margin-bottom:26px}
+.hero{padding:26px 26px 22px;margin-bottom:26px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.hero-main{flex:1;min-width:260px}
+.hero-art{width:132px;height:132px;flex:none;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;image-rendering:pixelated}
+.hero-art canvas{width:120px;height:120px;image-rendering:pixelated}
 .save{display:inline-block;background:var(--gold);color:var(--bg);font-size:12px;padding:2px 10px;margin-bottom:14px}
 .hero h1{font-size:26px;line-height:1.4;margin-bottom:8px;letter-spacing:1px}
 .hero h1 em{font-style:normal;color:var(--gold)}
@@ -135,31 +147,38 @@ body{
   .party{grid-template-columns:1fr}
   .hero h1{font-size:21px}
   .hud{gap:10px}
+  .hero-art{width:96px;height:96px}
+  .hero-art canvas{width:88px;height:88px}
 }
 </style>
 </head>
 <body>
+<canvas id="stars"></canvas>
 <div class="wrap">
 
-  <div class="hud">
+  <div class="hud inview">
     <span class="who">法师 zyb10526</span>
     <span class="tag">初阶 · 星尘觉醒</span>
+    <span class="blinkdot" title="公会在线"></span>
     <span class="spacer"></span>
     <div class="bar">魔能 <span class="meter" id="mp"><i class="on mp"></i><i class="on mp"></i><i class="on mp"></i><i class="on mp"></i><i class="on mp"></i><i></i><i></i></span></div>
     <div class="bar">契约 <span id="pcount" style="color:var(--gold)">4/4</span></div>
     <button class="btn8" id="snd" type="button">音效:关</button>
   </div>
 
-  <div class="pxbox hero">
+  <div class="pxbox hero inview">
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-    <span class="save">存档 01 · AI AGENT 公会</span>
-    <h1>我的 <em>AI Agent</em> 使用记录</h1>
-    <p class="sub">一名魔法学徒的契约手记：记录日常学习与编程中并肩施法的智能体，以及两份课程作业。三部分并列，皆为修行路上的印记。</p>
-    <div class="quote">「觉醒星尘，凝练星轨，直至一朝有悟，臻至化境。」—— 点击任意契约卡，听听伙伴的话。</div>
+    <div class="hero-main">
+      <span class="save">存档 01 · AI AGENT 公会</span>
+      <h1>我的 <em>AI Agent</em> 使用记录</h1>
+      <p class="sub">一名魔法学徒的契约手记：记录日常学习与编程中并肩施法的智能体，以及两份课程作业。三部分并列，皆为修行路上的印记。</p>
+      <div class="quote">「觉醒星尘，凝练星轨，直至一朝有悟，臻至化境。」—— 点击任意契约卡，听听伙伴的话。</div>
+    </div>
+    <div class="hero-art"><canvas id="sigil" width="30" height="30"></canvas></div>
   </div>
 
-  <h2 class="sec-title"><span class="num">01</span>我的 AI Agent 使用记录 <small>四系契约魔法 · 已全部签约</small></h2>
-  <div class="pxbox bigcard closed" id="bigcard">
+  <h2 class="sec-title inview"><span class="num">01</span>我的 AI Agent 使用记录 <small>四系契约魔法 · 已全部签约</small></h2>
+  <div class="pxbox bigcard closed inview" id="bigcard">
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <div class="bigcard-head" id="bigcard-head" role="button" tabindex="0" aria-expanded="false">
       <div class="sprite"><canvas width="12" height="12" data-icon="grimoire" data-color="#f2c14e"></canvas></div>
@@ -173,8 +192,8 @@ body{
     <div class="party" id="party"></div>
   </div>
 
-  <h2 class="sec-title"><span class="num">02</span>第二次作业：MLP 学习参数的实现与可视化 <small>星图觉醒</small></h2>
-  <div class="pxbox quest">
+  <h2 class="sec-title inview"><span class="num">02</span>第二次作业：MLP 学习参数的实现与可视化 <small>星图觉醒</small></h2>
+  <div class="pxbox quest inview">
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <div class="quest-head">
       <div class="sprite"><canvas width="12" height="12" data-icon="star" data-color="#f2c14e"></canvas></div>
@@ -187,8 +206,8 @@ body{
     <a class="enter" data-say="星图试炼已开启：愿你的损失一路下降，准确率节节攀升！" href="./homework2/index.html">进入 MLP 实验室 →</a>
   </div>
 
-  <h2 class="sec-title"><span class="num">03</span>人工智能诗人：一朝有悟，臻至化境 <small>召唤系 · 诗灵契约</small></h2>
-  <div class="pxbox quest alt">
+  <h2 class="sec-title inview"><span class="num">03</span>人工智能诗人：一朝有悟，臻至化境 <small>召唤系 · 诗灵契约</small></h2>
+  <div class="pxbox quest alt inview">
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <div class="quest-head">
       <div class="sprite"><canvas width="12" height="12" data-icon="summon" data-color="#c9a6ff"></canvas></div>
@@ -201,7 +220,7 @@ body{
     <a class="enter" data-say="召唤阵已成：以全唐诗为灵契，召来意境相合的诗灵，落笔即成篇。" href="https://ai-poet-jiju.app.workbuddy.host/?sharecode=NJVSFVPGN7" target="_blank" rel="noopener">进入 AI 诗人 →</a>
   </div>
 
-  <div class="pxbox dialog">
+  <div class="pxbox dialog inview">
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <div class="avatar"><canvas id="face" width="12" height="12"></canvas></div>
     <div>
@@ -358,6 +377,75 @@ document.addEventListener('keydown',e=>{
     buf=[];
   }
 });
+
+/* 像素星空 */
+(function(){
+  const cv=document.getElementById('stars'),ctx=cv.getContext('2d');
+  let stars=[];
+  function resize(){
+    cv.width=window.innerWidth;cv.height=window.innerHeight;
+    const n=Math.min(110,Math.floor(cv.width*cv.height/12000));
+    stars=Array.from({length:n},()=>({
+      x:Math.random()*cv.width,y:Math.random()*cv.height,
+      s:Math.random()<.25?3:2,
+      v:.15+Math.random()*.25,
+      tw:Math.random()*6.28,
+      c:Math.random()<.15?'#f2c14e':(Math.random()<.3?'#a970ff':'#c8c6e6')
+    }));
+  }
+  resize();window.addEventListener('resize',resize);
+  let t=0;
+  function loop(){
+    t+=.03;ctx.clearRect(0,0,cv.width,cv.height);
+    for(const st of stars){
+      st.y+=st.v;if(st.y>cv.height){st.y=-4;st.x=Math.random()*cv.width;}
+      const a=.35+.65*Math.abs(Math.sin(st.tw+t));
+      ctx.globalAlpha=a;ctx.fillStyle=st.c;
+      ctx.fillRect(Math.round(st.x),Math.round(st.y),st.s,st.s);
+    }
+    ctx.globalAlpha=1;requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* 首屏旋转星轨法阵 */
+(function(){
+  const cv=document.getElementById('sigil'),ctx=cv.getContext('2d');
+  const N=30,C=15;
+  function px(x,y,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),1,1);}
+  let a=0;
+  function loop(){
+    a+=.012;ctx.clearRect(0,0,N,N);
+    const col='#f2c14e',dim='#4a4a70',accent='#a970ff';
+    for(let k=0;k<48;k++){
+      const ang=k/48*Math.PI*2;
+      const x=C+Math.cos(ang)*12,y=C+Math.sin(ang)*12;
+      px(x,y,k%4===0?col:dim);
+    }
+    for(let k=0;k<32;k++){
+      const ang=-a+k/32*Math.PI*2;
+      const x=C+Math.cos(ang)*8.5,y=C+Math.sin(ang)*8.5;
+      px(x,y,k%8===0?accent:col);
+    }
+    for(let k=0;k<4;k++){
+      const ang=a*1.4+k/4*Math.PI*2;
+      px(C+Math.cos(ang)*12,C+Math.sin(ang)*12,'#fff');
+    }
+    px(C,C,'#fff');px(C-1,C,col);px(C+1,C,col);px(C,C-1,col);px(C,C+1,col);
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* 滚动进场 */
+(function(){
+  const els=document.querySelectorAll('.inview');
+  if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('seen'));return;}
+  const io=new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('seen');io.unobserve(en.target);}});
+  },{threshold:.08});
+  els.forEach(e=>io.observe(e));
+})();
 </script>
 </body>
 </html>
