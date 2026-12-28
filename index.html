@@ -67,8 +67,8 @@ body{
 .hero h1 em{font-style:normal;color:var(--gold)}
 .hero .sub{color:var(--muted);font-size:14px}
 .hero .quote{margin-top:16px;padding:10px 14px;border-left:4px solid var(--purple);background:var(--panel2);color:#d9c8ff;font-size:14px}
-.sec-title{font-size:18px;margin:0 0 16px;display:flex;align-items:center;gap:10px}
-.sec-title .pip{width:10px;height:10px;background:var(--gold);display:inline-block}
+.sec-title{font-size:18px;margin:0 0 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sec-title .num{display:inline-block;background:var(--gold);color:var(--bg);font-size:14px;padding:3px 10px;border:2px solid #ffe08a;box-shadow:3px 3px 0 var(--shadow)}
 .sec-title small{font-size:12px;color:var(--muted);font-weight:normal}
 
 /* Party grid */
@@ -144,22 +144,20 @@ body{
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <span class="save">存档 01 · AI AGENT 公会</span>
     <h1>我的 <em>AI Agent</em> 使用记录</h1>
-    <p class="sub">一名魔法学徒的契约手记：记录日常学习与编程中，与我并肩施法的四系智能体，以及两场刚刚通关的试炼。</p>
+    <p class="sub">一名魔法学徒的契约手记：记录日常学习与编程中并肩施法的智能体，以及两份课程作业。三部分并列，皆为修行路上的印记。</p>
     <div class="quote">「觉醒星尘，凝练星轨，直至一朝有悟，臻至化境。」—— 点击任意契约卡，听听伙伴的话。</div>
   </div>
 
-  <h2 class="sec-title"><span class="pip"></span>契约魔法 · 四大元素 <small>已全部签约</small></h2>
+  <h2 class="sec-title"><span class="num">01</span>我的 AI Agent 使用记录 <small>四系契约魔法 · 已全部签约</small></h2>
   <div class="party" id="party"></div>
 
-  <h2 class="sec-title"><span class="pip"></span>试炼副本 · 两大学业 <small>可反复挑战</small></h2>
-
+  <h2 class="sec-title"><span class="num">02</span>第二次作业：MLP 学习参数的实现与可视化 <small>星图觉醒</small></h2>
   <div class="pxbox quest">
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <div class="quest-head">
       <div class="sprite"><canvas width="12" height="12" data-icon="star" data-color="#f2c14e"></canvas></div>
       <div>
-        <span class="qtag">试炼 I · 星图觉醒</span>
-        <h3>第二次作业：MLP 学习参数的实现与可视化</h3>
+        <span class="qtag">试炼 · 星图觉醒</span>
       </div>
     </div>
     <p>从零觉醒星尘，手推前向传播与反向传播的星轨，以 Adam 调御魔能流转。在「XOR 异或结界」「双月迷阵」与「同心圆法阵」中，亲眼见证损失收敛、决策边界成形、权重与梯度随之流转。</p>
@@ -167,13 +165,13 @@ body{
     <a class="enter" data-say="星图试炼已开启：愿你的损失一路下降，准确率节节攀升！" href="./homework2/index.html">进入 MLP 实验室 →</a>
   </div>
 
+  <h2 class="sec-title"><span class="num">03</span>人工智能诗人：一朝有悟，臻至化境 <small>召唤系 · 诗灵契约</small></h2>
   <div class="pxbox quest alt">
     <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <div class="quest-head">
       <div class="sprite"><canvas width="12" height="12" data-icon="summon" data-color="#c9a6ff"></canvas></div>
       <div>
-        <span class="qtag">试炼 II · 召唤系 · 诗灵契约</span>
-        <h3>人工智能诗人：一朝有悟，臻至化境</h3>
+        <span class="qtag">召唤系 · 诗灵契约</span>
       </div>
     </div>
     <p>以全唐诗句库为诗灵位面，用句向量召唤契合意境的诗句精灵，再以十三辙押韵与平仄为契约法则，约束诸灵集句成诗；另炼字符级 LSTM 召唤阵作为对照魔具。支持五言／七言、关键词、藏头与逐句格律笺注。</p>
