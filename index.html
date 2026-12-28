@@ -71,8 +71,18 @@ body{
 .sec-title .num{display:inline-block;background:var(--gold);color:var(--bg);font-size:14px;padding:3px 10px;border:2px solid #ffe08a;box-shadow:3px 3px 0 var(--shadow)}
 .sec-title small{font-size:12px;color:var(--muted);font-weight:normal}
 
-/* Party grid */
-.party{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:30px}
+/* Big card (魔法使用记录) */
+.bigcard{padding:0;margin-bottom:30px;overflow:hidden}
+.bigcard-head{display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer;user-select:none}
+.bigcard-head:hover{background:var(--panel2)}
+.bigcard-head .sprite{width:56px;height:56px}
+.bigcard-head .sprite canvas{width:48px;height:48px}
+.bigcard-title h3{font-size:18px;margin-bottom:2px;color:var(--gold)}
+.bigcard-arrow{margin-left:auto;font-size:13px;color:var(--gold);border:2px solid var(--line);padding:6px 12px;background:var(--bg);white-space:nowrap}
+.party{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:0 20px 20px}
+.bigcard.closed .party{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card.reveal{animation:pop .26s steps(4) both}
 .card{padding:18px;cursor:pointer;transition:transform .08s}
 .card:hover{transform:translate(-2px,-2px)}
 .card.active{outline:2px solid var(--gold);outline-offset:2px}
@@ -149,7 +159,19 @@ body{
   </div>
 
   <h2 class="sec-title"><span class="num">01</span>我的 AI Agent 使用记录 <small>四系契约魔法 · 已全部签约</small></h2>
-  <div class="party" id="party"></div>
+  <div class="pxbox bigcard closed" id="bigcard">
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div class="bigcard-head" id="bigcard-head" role="button" tabindex="0" aria-expanded="false">
+      <div class="sprite"><canvas width="12" height="12" data-icon="grimoire" data-color="#f2c14e"></canvas></div>
+      <div class="bigcard-title">
+        <div class="ele" style="color:var(--gold)">契约卷轴 · 四系魔法</div>
+        <h3>魔法使用记录</h3>
+        <div class="stars">★★★★☆ <span style="color:var(--muted)">四张契约卡 · 点击展开查看</span></div>
+      </div>
+      <div class="bigcard-arrow" id="bigcard-arrow">展开 ▼</div>
+    </div>
+    <div class="party" id="party"></div>
+  </div>
 
   <h2 class="sec-title"><span class="num">02</span>第二次作业：MLP 学习参数的实现与可视化 <small>星图觉醒</small></h2>
   <div class="pxbox quest">
@@ -226,6 +248,7 @@ const ICONS={
  book:['............','.2222.2222..','.2..2.2..2..','.2222.2222..','.2..2.2..2..','.2222.2222..','.2222.2222..','............','............','............','............','............'],
  star:['.....2......','....222.....','....222.....','.2..222..2..','..2222222...','...22222....','...22222....','..2222222...','.2..222..2..','....222.....','....222.....','.....2......'],
  summon:['............','.2222222222.','.2........2.','.2..2..2..2.','.2...22...2.','.2..2..2..2.','.2...22...2.','.2..2..2..2.','.2........2.','.2222222222.','............','............'],
+ grimoire:['............','..22222222..','.22......22.','.22.2222.22.','.22.2..2.22.','.22.2222.22.','.22.2..2.22.','.22.2222.22.','.22......22.','..22222222..','............','............'],
  face:['............','..22222222..','.2222222222.','.22.2..2.22.','.22.2..2.22.','.2222222222.','.22.2222.22.','.2222222222.','..22222222..','............','............','............']
 };
 function draw(canvas,icon,color){
@@ -287,6 +310,26 @@ AGENTS.forEach((a,idx)=>{
 document.querySelectorAll('canvas[data-icon]').forEach(cv=>{
   draw(cv,cv.dataset.icon,cv.dataset.color);
 });
+const bigcard=document.getElementById('bigcard');
+const bigHead=document.getElementById('bigcard-head');
+const bigArrow=document.getElementById('bigcard-arrow');
+function toggleBig(){
+  const closed=bigcard.classList.toggle('closed');
+  bigHead.setAttribute('aria-expanded',String(!closed));
+  bigArrow.textContent=closed?'展开 ▼':'收起 ▲';
+  beep(closed?440:660,.06);
+  if(!closed){
+    document.querySelectorAll('#party .card').forEach((c,i)=>{
+      c.classList.remove('reveal');
+      c.style.animationDelay=(i*90)+'ms';
+      void c.offsetWidth;
+      c.classList.add('reveal');
+    });
+    say('魔法使用记录','契约卷轴已展开：火、雷、风、光四系魔法伙伴依次现身，点击任意卡片即可对话。','#f2c14e','grimoire');
+  }
+}
+bigHead.addEventListener('click',toggleBig);
+bigHead.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleBig();}});
 document.querySelectorAll('[data-say]').forEach(el=>{
   const summon=el.closest('.quest.alt');
   el.addEventListener('click',()=>say(
@@ -300,7 +343,7 @@ document.getElementById('snd').addEventListener('click',e=>{
   sndOn=!sndOn;e.target.textContent='音效:'+(sndOn?'开':'关');
   if(sndOn){beep(880,.08);setTimeout(()=>beep(1174,.1),90);}
 });
-say('公会向导','欢迎来到 AI Agent 公会！已契约四系魔法伙伴，点击卡片即可对话，或挑战下方的两场试炼。','#f2c14e','face');
+say('公会向导','欢迎来到 AI Agent 公会！点击「魔法使用记录」展开四系契约伙伴，下方还有两份课程作业。','#f2c14e','face');
 const seq=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
 let buf=[];
 document.addEventListener('keydown',e=>{
